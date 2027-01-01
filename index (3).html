@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Lovely Wife</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #1f0307;
+      --wine-dark: #2c060c;
+      --wine-mid: #6e121e;
+      --gold: #e9c46a;
+      --cream: #fdf6e2;
+      --crimson: #8a0303;
+      --theme-img: url('theme.jpeg');
+      --envelope-img: url('envlope.png');
+      --letter-img: url('letter.jpeg');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--bg-color);
+      background-image:
+        linear-gradient(180deg, rgba(28, 3, 8, 0.65), rgba(18, 2, 5, 0.85)),
+        var(--theme-img);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--cream);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px 16px 48px;
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110dvh); opacity: 0.08; }
+    }
+
+    /* 1. الظرف */
+    #envelopeStage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #envelopeStage.gone {
+      opacity: 0;
+      transform: scale(0.92) translateY(-18px);
+      pointer-events: none;
+      position: fixed;
+    }
+
+    .envelope-front-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.3rem, 8.8vw, 3.5rem);
+      color: var(--cream);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      line-height: 1.05;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: min(92vw, 430px);
+      aspect-ratio: 4 / 3;
+      overflow: visible;
+      cursor: pointer;
+      background: var(--envelope-img) center / contain no-repeat;
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.85));
+      transition: transform 0.35s ease, filter 0.35s ease;
+    }
+
+    .envelope-box:hover {
+      transform: translateY(-6px) scale(1.015);
+      filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 18px rgba(233, 196, 106, 0.25));
+    }
+
+    .envelope-box.opening { transform: scale(1.04) translateY(-8px); }
+
+    .wax-seal {
+      position: relative;
+      z-index: 3;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #a82025, #560307);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      color: var(--cream);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .wax-seal:hover { transform: translateY(-2px); }
+
+    .hint-text {
+      color: rgba(253, 246, 226, 0.9);
+      font-size: 0.92rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* مودال الباسورد */
+    #pinModal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 2, 5, 0.84);
+      backdrop-filter: blur(10px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #pinModal.show { display: flex; }
+
+    .pin-box {
+      width: min(92vw, 350px);
+      background:
+        linear-gradient(165deg, rgba(58, 8, 16, 0.94), rgba(28, 3, 7, 0.96)),
+        var(--theme-img) center/cover;
+      border: 1px solid rgba(233, 196, 106, 0.55);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.85);
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .pin-box h3 { color: var(--gold); font-size: 1.35rem; margin-bottom: 6px; }
+    .pin-box p { color: #f4dce0; font-size: 0.9rem; margin-bottom: 18px; }
+
+    .pin-input {
+      width: 220px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--gold);
+      color: var(--cream);
+      font-size: 1.65rem;
+      letter-spacing: 7px;
+      text-align: center;
+      outline: none;
+      padding: 6px;
+    }
+
+    .pin-error { color: #ff8e8e; font-size: 0.86rem; min-height: 22px; margin-top: 10px; }
+    .pin-actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
+    .btn {
+      border: 1px solid var(--gold);
+      background: rgba(110, 14, 24, 0.78);
+      color: var(--cream);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .btn:hover { background: var(--gold); color: #240307; }
+    .btn.ghost { background: rgba(25, 3, 7, 0.55); color: var(--gold); }
+
+    /* 2. الرسالة */
+    #letterView {
+      display: none;
+      position: relative;
+      z-index: 20;
+      width: min(94vw, 440px);
+      max-height: 86dvh;
+      animation: revealLetter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #letterView.active { display: block; }
+
+    @keyframes revealLetter {
+      from { opacity: 0; transform: translateY(28px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-card {
+      background:
+        linear-gradient(180deg, rgba(253, 246, 226, 0.72), rgba(244, 226, 198, 0.80)),
+        var(--letter-img) center / 100% 100% no-repeat;
+      color: #24070b;
+      border-radius: 22px;
+      border: 2px solid rgba(233, 196, 106, 0.85);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.85);
+      padding: 72px 44px 86px;
+      max-height: 76dvh;
+      overflow-y: auto;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .letter-card h1 {
+      font-family: 'Aref Ruqaa', 'Great Vibes', serif;
+      font-size: 2rem;
+      color: var(--crimson);
+      text-align: center;
+      margin-bottom: 16px;
+      text-shadow: 0 1px 0 rgba(253, 246, 226, 0.95);
+    }
+
+    .letter-card p {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.18rem;
+      line-height: 2.1;
+      font-weight: 700;
+      text-align: center;
+      color: #24070b;
+      text-shadow: 0 1px 2px rgba(253, 246, 226, 0.9);
+    }
+
+    .letter-card strong {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      font-size: 1.28rem;
+      color: #5c0f16;
+    }
+
+    .double-tap-bar {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--gold);
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 3. معرض الصور */
+    #galleryView {
+      display: none;
+      position: relative;
+      z-index: 20;
+      width: min(95vw, 640px);
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 8px 6px 36px;
+      scroll-behavior: smooth;
+    }
+
+    #galleryView.active {
+      display: block;
+      animation: galleryEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes galleryEnter {
+      from { opacity: 0; transform: translateY(36px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gallery-header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(42, 6, 12, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(233, 196, 106, 0.45);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-header h2 { font-size: 1.15rem; color: var(--gold); }
+
+    .memory-item {
+      --rot: -1.5deg;
+      background:
+        linear-gradient(165deg, rgba(72, 10, 20, 0.88), rgba(34, 4, 9, 0.94)),
+        var(--theme-img) center/cover;
+      border: 1px solid rgba(233, 196, 106, 0.42);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
+      animation: cardFadeUp 0.55s ease both;
+    }
+
+    .memory-item:nth-child(even) { --rot: 1.1deg; }
+
+    @keyframes cardFadeUp {
+      from { opacity: 0; transform: translateY(18px) rotate(var(--rot)); }
+      to { opacity: 1; transform: translateY(0) rotate(0deg); }
+    }
+
+    .polaroid-frame {
+      background: var(--cream);
+      padding: 10px 10px 18px;
+      border-radius: 10px;
+      color: #280a0d;
+      text-align: center;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 340px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      background: #e8d2d5;
+      cursor: zoom-in;
+    }
+
+    .polaroid-title { font-weight: 800; margin-top: 10px; font-size: 1rem; }
+    .memory-note { margin-top: 12px; font-size: 0.96rem; line-height: 1.7; text-align: center; color: #fae8eb; }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 2, 5, 0.92);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    #lightbox.show { display: flex; }
+    #lightbox img { max-width: 82vw; max-height: 85dvh; border-radius: 12px; border: 2px solid var(--gold); }
+  </style>
+</head>
+<body>
+  <div id="envelopeStage">
+    <div class="envelope-front-title">my lovely wife</div>
+    <div class="envelope-box" id="envelopeBox" role="button" tabindex="0" aria-label="افتح الظرف"></div>
+    <button type="button" class="wax-seal" id="openSealBtn">دوسي هنا لفتح الظرف ♥</button>
+    <div class="hint-text">اكتبي الباسورد بعد ما يفتح عشان تشوفي رسالتك</div>
+  </div>
+
+  <div id="pinModal" aria-modal="true" role="dialog">
+    <div class="pin-box">
+      <h3>my lovely wife ♥</h3>
+      <p>أدخلي الرقم السري لفتح الرسالة</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="7" placeholder="•••••••" inputmode="numeric" autocomplete="off">
+      <div class="pin-error" id="pinError"></div>
+      <div class="pin-actions">
+        <button class="btn" id="unlockBtn">فتح</button>
+        <button class="btn ghost" id="cancelPinBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="letterView">
+    <div class="letter-card" id="letterCard" title="دوسي ضغطتين للذهاب للصور">
+      <h1>Merry Christmas &amp; 2027</h1>
+      <p>
+        إلى نوران روحي وحياتي ونور عيوني، أنا بجد happy new year يا حياتي يا حبيبة قلبي يا بسبوساية، وميري كريسماس يا زبادي يا مزة يا قشطة. إنتي بجد كل عيد وإنتي عيدي، كل سنة وإنتي في حياتي يا لولتي يا قمرايتي يا جميل إنتَ يا جميل.<br><br>
+        أنا بجد بحبك فشخ وبموت فيكي وبعشقك يا قمري يا نور عيوني، أنا بجد بموت فيكي والله مووووووت. أنا بجد مش لاقي كلام أقوله من كتر المشاعر اللي جوايا، بجد مبسوط فشخ وإحنا سوا من 2024 ودلوقتي إحنا 2027.<br><br>
+        وبجد عقبال العمر كله يا حياتي، ونتجوز ونكبر سوا ونعيش سوا بجد ونحقق أحلامنا كلها؛ ننزل نتمشى الساعة تلاتة الفجر وناكل آيس كريم، نسافر الدنيا كلها ونلف الكون كله والعالم كله حتة حتة.<br><br>
+        بجد أنا بحبك وبموت فيكي ومقدرش أستغني عنك مهما كانت الخلافات اللي بينا إيه، وبخاف عليكي يا نور وبغير عليكي بدرجة إنتي مش متخيلاها؛ دايماً عايز أتأكد إنك بخير وفي أمان ومبسوطة وفرحانة يا حياتي.<br><br>
+        بجد يا ملبن إنتَ يا مهلبية يا كنافة بالمانجا إنتَ يا جامد يا خطر يا قادر موت إنتَ يا موت، أوف أوف أوف ده أنا هموت وأخترق الشاشة وأهريكي بوس يا زبادي! إنتي بجد لو في حاجة بتمناها فهتمناكي إنتي دايماً معايا يا روحي، بجد أبوسك وأحضنك وأبعد عن الدنيا كلها وإنتي في حضني.<br><br>
+        <strong>Happy New Year my gorgeous wife, my baby girl بجد 💞</strong>
+      </p>
+    </div>
+    <div class="double-tap-bar">
+      <span>✨ دوسي ضغطتين على الرسالة عشان تشوفي الصور ✨</span>
+      <button class="btn ghost" id="goGalleryBtn">أو دوسي هنا للصور</button>
+    </div>
+  </section>
+
+  <section id="galleryView">
+    <div class="gallery-header">
+      <h2>📸 ذكرياتنا سوا</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="audioToggleBtn">🎵 تشغيل</button>
+        <button class="btn ghost" id="backLetterBtn">↩ الرسالة</button>
+      </div>
+    </div>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="1.jpeg" alt="Memory 1">
+        <div class="polaroid-title">لولتي العسولة 🐾❤️</div>
+      </div>
+      <p class="memory-note">كل سنة وإنتي منورة حياتي يا قمري، دايماً ضحكتك مالية الدنيا فرحة.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="2.jpeg" alt="Memory 2">
+        <div class="polaroid-title">أحلى سيلفي سوا ✨</div>
+      </div>
+      <p class="memory-note">من 2024 لـ 2027 وإحنا أحلى اتنين في الدنيا.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="3.jpeg" alt="Memory 3">
+        <div class="polaroid-title">للعمر كله 💞</div>
+      </div>
+      <p class="memory-note">إيدينا في إيد بعض دايماً وأحلى خروجات العمر.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="4.jpeg" alt="Memory 4">
+        <div class="polaroid-title">شقاوة ونظارات 😎❤️</div>
+      </div>
+      <p class="memory-note">أحلى ضحكة وأجمل صحوبية في الكون.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="5.jpeg" alt="Memory 5">
+        <div class="polaroid-title">لقطة ريترو 🎞️</div>
+      </div>
+      <p class="memory-note">كل تفصيلة فيكي بتخطف قلبي من أول ثانية.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="6.jpeg" alt="Memory 6">
+        <div class="polaroid-title">قمر بالنظارة 👓✨</div>
+      </div>
+      <p class="memory-note">نور عيوني اللي مفيش زيها أبداً.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="7.jpeg" data-alt-src="7.jpg" alt="Memory 7">
+        <div class="polaroid-title">مزة بكاب 🧢💖</div>
+      </div>
+      <p class="memory-note">حتى في أبسط لحظاتك بتكوني أحلى حاجة شفتها.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="8.jpeg" alt="Memory 8">
+        <div class="polaroid-title">كيرلي وجمال ✨</div>
+      </div>
+      <p class="memory-note">شعرك وضحكتك حكاية لوحدها.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="9.jpeg" alt="Memory 9">
+        <div class="polaroid-title">فراشة قلبي 🦋❤️</div>
+      </div>
+      <p class="memory-note">عقبال كل سنة وإحنا سوا ومع بعض العمر كله.</p>
+    </article>
+
+    <article class="memory-item">
+      <div class="polaroid-frame">
+        <img src="10.jpeg" alt="Memory 10">
+        <div class="polaroid-title">أحلى نخب سوا 🥂❤️</div>
+      </div>
+      <p class="memory-note">كل لحظة معاكي ليها طعم تاني.</p>
+    </article>
+  </section>
+
+  <div id="lightbox" aria-hidden="true">
+    <button class="btn ghost" id="prevImgBtn" type="button" aria-label="السابق">‹</button>
+    <img id="lightboxImg" src="" alt="معاينة الصورة">
+    <button class="btn ghost" id="nextImgBtn" type="button" aria-label="التالي">›</button>
+  </div>
+
+  <audio id="bgAudio" src="song1.mp3" loop preload="metadata"></audio>
+
+  <script>
+    const SECRET_PIN = "1892024";
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 36; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      const size = Math.random() * 4 + 2;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.random() * 100}vw`;
+      flake.style.animationDuration = `${Math.random() * 4 + 4}s`;
+      flake.style.animationDelay = `${Math.random() * 5}s`;
+      frag.appendChild(flake);
+    }
+    document.body.appendChild(frag);
+
+    const envelopeBox = document.getElementById('envelopeBox');
+    const openSealBtn = document.getElementById('openSealBtn');
+    const envelopeStage = document.getElementById('envelopeStage');
+    const pinModal = document.getElementById('pinModal');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const cancelPinBtn = document.getElementById('cancelPinBtn');
+    const letterView = document.getElementById('letterView');
+    const letterCard = document.getElementById('letterCard');
+    const galleryView = document.getElementById('galleryView');
+    const goGalleryBtn = document.getElementById('goGalleryBtn');
+    const backLetterBtn = document.getElementById('backLetterBtn');
+    const bgAudio = document.getElementById('bgAudio');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const prevImgBtn = document.getElementById('prevImgBtn');
+    const nextImgBtn = document.getElementById('nextImgBtn');
+
+    function openPinModal() {
+      envelopeBox.classList.add('opening');
+      setTimeout(() => {
+        pinModal.classList.add('show');
+        pinInput.focus();
+      }, 360);
+    }
+
+    function closePinModal() {
+      pinModal.classList.remove('show');
+      envelopeBox.classList.remove('opening');
+      pinError.textContent = '';
+      pinInput.value = '';
+    }
+
+    envelopeBox.addEventListener('click', openPinModal);
+    openSealBtn.addEventListener('click', openPinModal);
+    envelopeBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPinModal();
+      }
+    });
+
+    cancelPinBtn.addEventListener('click', closePinModal);
+    pinModal.addEventListener('click', (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    function verifyPin(strict = true) {
+      const val = pinInput.value.trim();
+      if (val === SECRET_PIN) {
+        pinError.textContent = '';
+        pinModal.classList.remove('show');
+        envelopeStage.classList.add('gone');
+        setTimeout(() => {
+          envelopeStage.style.display = 'none';
+          letterView.classList.add('active');
+        }, 350);
+      } else if (strict || val.length === SECRET_PIN.length) {
+        pinError.textContent = 'الرقم غلط يا قمر، جربي تاني';
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+
+    unlockBtn.addEventListener('click', () => verifyPin(true));
+    pinInput.addEventListener('input', () => {
+      pinError.textContent = '';
+      if (pinInput.value.trim().length === SECRET_PIN.length) verifyPin(false);
+    });
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPin(true);
+    });
+
+    function updateAudioLabel() {
+      audioToggleBtn.textContent = bgAudio.paused ? '🎵 تشغيل' : '⏸ إيقاف';
+    }
+
+    function setupScrollAnimations() {
+      document.querySelectorAll('.memory-item').forEach((item, idx) => {
+        item.style.animation = 'none';
+        void item.offsetWidth;
+        item.style.animation = `cardFadeUp 0.55s ease ${idx * 0.09}s both`;
+      });
+    }
+
+    function openGallery() {
+      letterView.classList.remove('active');
+      galleryView.classList.add('active');
+      galleryView.scrollTop = 0;
+      setupScrollAnimations();
+      bgAudio.play().then(updateAudioLabel).catch(() => {
+        audioToggleBtn.textContent = '🎵 شغل الأغنية';
+      });
+    }
+
+    letterCard.addEventListener('dblclick', openGallery);
+    let lastTap = 0;
+    let touchMoved = false;
+    letterCard.addEventListener('touchstart', () => { touchMoved = false; }, { passive: true });
+    letterCard.addEventListener('touchmove', () => { touchMoved = true; }, { passive: true });
+    letterCard.addEventListener('touchend', () => {
+      if (touchMoved) return;
+      const now = Date.now();
+      if (now - lastTap < 320) openGallery();
+      lastTap = now;
+    }, { passive: true });
+
+    goGalleryBtn.addEventListener('click', openGallery);
+    backLetterBtn.addEventListener('click', () => {
+      galleryView.classList.remove('active');
+      letterView.classList.add('active');
+    });
+
+    audioToggleBtn.addEventListener('click', () => {
+      if (bgAudio.paused) {
+        bgAudio.play().then(updateAudioLabel).catch(() => {
+          audioToggleBtn.textContent = '⚠️ تحقق من song1.mp3';
+        });
+      } else {
+        bgAudio.pause();
+        updateAudioLabel();
+      }
+    });
+
+    const galleryImgs = Array.from(document.querySelectorAll('.polaroid-frame img'));
+    let currentImgIndex = 0;
+
+    galleryImgs.forEach((img) => {
+      const base = img.getAttribute('src').replace(/\.(jpe?g|png|webp)$/i, '');
+      const candidates = img.dataset.altSrc
+        ? [img.getAttribute('src'), img.dataset.altSrc, `${base}.png`, `${base}.webp`]
+        : [img.getAttribute('src'), `${base}.jpg`, `${base}.jpeg`, `${base}.png`, `${base}.webp`];
+      const uniqueCandidates = [...new Set(candidates)];
+      let attempt = 0;
+      img.addEventListener('error', () => {
+        attempt += 1;
+        if (attempt < uniqueCandidates.length) {
+          img.src = uniqueCandidates[attempt];
+        } else {
+          img.alt = `أضف ${base}.jpeg أو .jpg في نفس المجلد`;
+        }
+      });
+    });
+
+    function showLightboxAt(index) {
+      const valid = galleryImgs.filter((el) => el.complete && el.naturalWidth > 0);
+      if (!valid.length) return;
+      currentImgIndex = ((index % valid.length) + valid.length) % valid.length;
+      lightboxImg.src = valid[currentImgIndex].src;
+      lightbox.classList.add('show');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    galleryImgs.forEach((img, idx) => {
+      img.addEventListener('click', () => {
+        if (!img.complete || img.naturalWidth === 0) return;
+        showLightboxAt(idx);
+      });
+    });
+
+    prevImgBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showLightboxAt(currentImgIndex - 1);
+    });
+
+    nextImgBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showLightboxAt(currentImgIndex + 1);
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('show');
+      lightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    lightbox.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (lightbox.classList.contains('show')) closeLightbox();
+        else if (pinModal.classList.contains('show')) closePinModal();
+      } else if (lightbox.classList.contains('show')) {
+        if (e.key === 'ArrowRight') showLightboxAt(currentImgIndex - 1);
+        if (e.key === 'ArrowLeft') showLightboxAt(currentImgIndex + 1);
+      }
+    });
+  </script>
+</body>
+</html>
